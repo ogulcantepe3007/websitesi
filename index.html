@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech-Master Pro | Geleceğin Teknoloji Mağazası</title>
+<style>
+:root {
+  --bg: #ffffff; --text: #0f172a; --accent: #2563eb; --border: #e1e7ef;
+  --secondary-bg: #f8fafc; --success: #22c55e; --card-bg: #ffffff;
+  --hero-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+[data-theme="dark"] {
+  --bg: #0f172a; --text: #f8fafc; --accent: #3b82f6; --border: #1e293b;
+  --secondary-bg: #1e293b; --success: #4ade80; --card-bg: #1e293b;
+}
+* { box-sizing: border-box; transition: all 0.3s ease; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+/* MODAL TASARIMI */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.4); 
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2000; transition: all 0.3s ease;
+}
+.modal-content {
+  background: var(--card-bg);
+  padding: 40px;
+  border-radius: 24px;
+  width: 90%;
+  max-width: 420px;
+  border: 1px solid var(--border);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transform: translateY(20px);
+}
+.modal-overlay:not(.hidden) .modal-content { transform: translateY(0); }
+
+.modal-content input {
+  width: 100%; padding: 14px 18px; margin-bottom: 15px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--secondary-bg); color: var(--text);
+  outline: none; font-size: 1rem;
+}
+
+/* HEADER */
+.header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border); z-index: 1000; padding: 12px 0; }
+.nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; }
+.search-bar { flex: 1; margin: 0 30px; }
+.search-bar input {
+  width: 100%; padding: 12px 20px; border-radius: 30px; border: 1px solid var(--border);
+  background: var(--secondary-bg); color: var(--text); outline: none;
+}
+.header-actions { display: flex; gap: 12px; align-items: center; }
+
+/* HERO SECTION */
+.hero {
+  background: var(--hero-gradient); color: white; padding: 80px 24px; text-align: center;
+  border-radius: 0 0 50px 50px; margin-bottom: 50px;
+}
+
+/* PRODUCT GRID & CARDS */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+.card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; cursor: pointer; position: relative; display: flex; flex-direction: column;
+}
+.card:hover { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); transform: translateY(-5px); }
+.card img { width: 100%; height: 220px; object-fit: cover; }
+.card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+/* İNDİRİM STİLLERİ */
+.sale-badge { 
+  position: absolute; top: 12px; left: 12px; 
+  background: #ef4444; color: white; padding: 5px 12px; 
+  border-radius: 8px; font-weight: 800; font-size: 0.75rem; z-index: 10;
+}
+.old-price { text-decoration: line-through; color: #94a3b8; font-size: 0.9rem; margin-right: 8px; }
+.current-price { color: var(--accent); font-weight: 800; font-size: 1.25rem; }
+
+/* SLIDER */
+.slider-container {
+  max-width: 1200px; margin: -60px auto 40px; background: var(--card-bg); 
+  border-radius: 24px; padding: 30px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+}
+
+/* BUTTONS */
+.btn { padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-success { background: var(--success); color: white; }
+.hidden { display: none !important; }
+
+.spec-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.spec-table td { padding: 10px; border-bottom: 1px solid var(--border); }
+.spec-table td:first-child { font-weight: bold; color: var(--accent); width: 40%; }
+</style>
+</head>
+<body data-theme="light">
+
+<div id="loginModal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <button style="position:absolute; top:20px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text);" onclick="closeModals()">&times;</button>
+    <h2>Giriş Yap</h2>
+    <p>Teknoloji dünyasına kaldığın yerden devam et.</p>
+    <input type="text" id="loginUser" placeholder="E-posta veya Kullanıcı Adı">
+    <input type="password" id="loginPass" placeholder="Şifre">
+    <button class="btn btn-primary" style="width:100%" onclick="handleAuth('login')">Giriş Yap</button>
+  </div>
+</div>
+
+<div id="registerModal" class="modal-overlay hidden">
+  <div class="modal-content">
+    <button style="position:absolute; top:20px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text);" onclick="closeModals()">&times;</button>
+    <h2>Hesap Oluştur</h2>
+    <p>TechMaster avantajlarından yararlanmaya başla.</p>
+    <input type="text" id="regUser" placeholder="Kullanıcı Adı">
+    <input type="email" id="regEmail" placeholder="E-posta Adresi">
+    <input type="password" id="regPass" placeholder="Şifre">
+    <button class="btn btn-primary" style="width:100%" onclick="handleAuth('register')">Üye Ol</button>
+  </div>
+</div>
+
+<header class="header">
+  <div class="nav-container">
+    <strong style="cursor:pointer; font-size: 1.8rem; color: var(--accent);" onclick="resetToHome()">TechMaster</strong>
+    <div class="search-bar"><input type="text" id="searchInput" placeholder="Ürün, marka veya kategori ara..." onkeyup="handleSearch()"></div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" style="padding: 10px;" onclick="toggleTheme()">🌓</button>
+      <button class="btn btn-ghost" onclick="showPage('cartPage')">🛒 <span id="cartCount">0</span></button>
+      <div id="authButtons" style="display: flex; gap: 8px;">
+        <button class="btn btn-ghost" onclick="openModal('loginModal')">Giriş</button>
+        <button class="btn btn-primary" onclick="openModal('registerModal')">Kayıt Ol</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="home" class="page">
+  <section class="hero">
+    <h1>Teknolojinin Zirvesi.</h1>
+    <p>En yeni nesil cihazlar ve aksesuarlar en iyi fiyat garantisiyle burada.</p>
+    <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.2rem;" onclick="document.getElementById('main-products').scrollIntoView({behavior:'smooth'})">Hemen Keşfet</button>
+  </section>
+
+  <div class="container">
+    <div id="featuredSlider" class="slider-container" style="cursor:pointer"></div>
+    <div id="main-products" style="text-align: center; margin: 60px 0 40px;">
+        <h2 class="section-title">Geleceği Keşfet</h2>
+    </div>
+    <div id="productGrid" class="grid"></div>
+  </div>
+</div>
+
+<div id="pdp" class="page container hidden" style="padding-top: 50px; min-height: 80vh;">
+  <div id="pdpContent"></div>
+</div>
+
+<div id="cartPage" class="page container hidden" style="padding-top: 50px; min-height: 80vh;">
+  <h1>Alışveriş Sepetiniz</h1>
+  <div id="cartItems"></div>
+  <div id="cartTotal" style="text-align:right; margin-top:30px;"></div>
+</div>
+
+<script>
+const products = [
+  // TELEFONLAR
+  { id: 1, cat: "Phones", name: "iPhone 15 Pro", price: 1200, oldPrice: 1500, img: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?q=80&w=800&auto=format&fit=crop", specs: {"İşlemci":"A17 Pro", "Ekran":"6.1\" OLED 120Hz", "Kamera":"48MP Ana"} },
+  { id: 2, cat: "Phones", name: "Samsung S24 Ultra", price: 1100, oldPrice: 1450, img: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?q=80&w=800&auto=format&fit=crop", specs: {"İşlemci":"Snapdragon 8 Gen 3", "Ekran":"6.8\" Dynamic AMOLED", "Yapay Zeka":"Galaxy AI"} },
+  
+  // BİLGİSAYARLAR
+  { id: 3, cat: "Computers", name: "MacBook Pro M3", price: 2500, oldPrice: 2900, img: "https://images.unsplash.com/photo-1517336712461-d1d96aa88242?q=80&w=800&auto=format&fit=crop", specs: {"İşlemci":"Apple M3 Pro", "Ekran":"14.2\" Liquid Retina", "RAM":"18GB Birleşik Bellek"} },
+  { id: 9, cat: "Computers", name: "ASUS ROG Zephyrus", price: 1800, oldPrice: 2100, img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?q=80&w=800&auto=format&fit=crop", specs: {"GPU":"RTX 4070", "Ekran":"16\" 240Hz Nebula", "Depolama":"1TB NVMe SSD"} },
+  
+  // OYUN
+  { id: 7, cat: "Gaming", name: "PlayStation 5 Slim", price: 499, oldPrice: 599, img: "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?q=80&w=800&auto=format&fit=crop", specs: {"Depolama":"1TB SSD", "Çözünürlük":"4K 120Hz", "Denetleyici":"DualSense İçerir"} },
+  { id: 10, cat: "Gaming", name: "Nintendo Switch OLED", price: 349, img: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?q=80&w=800&auto=format&fit=crop", specs: {"Ekran":"7\" OLED", "Mod":"El/TV/Masaüstü", "Pil Ömrü":"9 Saat"} },
+  
+  // SES & AKSESUAR
+  { id: 8, cat: "Audio", name: "AirPods Max", price: 549, img: "https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?q=80&w=800&auto=format&fit=crop", specs: {"Ses":"Uzamsal Ses", "Gürültü Engelleme":"Aktif (ANC)", "Bağlantı":"Bluetooth 5.0"} },
+  { id: 11, cat: "Audio", name: "Sony WH-1000XM5", price: 399, oldPrice: 450, img: "https://images.unsplash.com/photo-1675243003028-2a1d2d385f0a?q=80&w=800&auto=format&fit=crop", specs: {"Mikrofon":"8 Mikrofonlu Sistem", "Şarj":"30 Saat Pil Ömrü", "Yazılım":"Speak-to-Chat"} },
+  
+  // GİYİLEBİLİR TEKNOLOJİ
+  { id: 12, cat: "Wearables", name: "Apple Watch Ultra 2", price: 799, oldPrice: 899, img: "https://images.unsplash.com/photo-1695610260406-896222b403f7?q=80&w=800&auto=format&fit=crop", specs: {"Kasa":"49mm Titanyum", "Parlaklık":"3000 Nit", "Dayanıklılık":"100m Suya Dayanıklı"} },
+  { id: 13, cat: "Wearables", name: "Garmin Fenix 7 Pro", price: 699, img: "https://images.unsplash.com/photo-1617043786394-f977fa12eddf?q=80&w=800&auto=format&fit=crop", specs: {"Ekran":"Güneş Şarjlı", "Harita":"TopoActive Haritalar", "Fener":"Dahili LED Fener"} },
+  
+  // AKILLI EV
+  { id: 14, cat: "Smart Home", name: "DJI Mini 4 Pro", price: 950, oldPrice: 1100, img: "https://images.unsplash.com/photo-1579829366248-204fe8413f31?q=80&w=800&auto=format&fit=crop", specs: {"Ağırlık":"< 249g", "Video":"4K/60fps HDR", "Menzil":"20km Görüntü Aktarımı"} },
+  { id: 15, cat: "Smart Home", name: "Philips Hue Set", price: 199, oldPrice: 250, img: "https://images.unsplash.com/photo-1550524514-92e197cc0375?q=80&w=800&auto=format&fit=crop", specs: {"Ampul":"3 Adet Renkli", "Köprü":"Dahili Hue Bridge", "Kontrol":"Sesli Komut Desteği"} }
+];
+
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+let currentSliderIdx = 0;
+const saleProducts = products.filter(p => p.oldPrice);
+
+/* MODAL FONKSİYONLARI */
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+  document.body.style.overflow = 'hidden'; 
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+  document.body.style.overflow = 'auto';
+}
+
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal-overlay')) closeModals();
+}
+
+function handleAuth(type) {
+  const user = type === 'login' ? document.getElementById('loginUser').value : document.getElementById('regUser').value;
+  if(!user) return alert("Lütfen gerekli alanları doldurun.");
+  alert(`${user}, hoş geldin!`);
+  closeModals();
+}
+
+/* ÜRÜN VE SAYFA YÖNETİMİ */
+function renderProducts(searchTerm = '') {
+  const grid = document.getElementById("productGrid");
+  if (!grid) return;
+  
+  const filtered = products.filter(p => 
+    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    p.cat.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  
+  grid.innerHTML = filtered.map(p => {
+    const hasSale = p.oldPrice && p.oldPrice > p.price;
+    return `
+    <div class="card" onclick="openPDPById(${p.id})">
+      ${hasSale ? `<div class="sale-badge">İNDİRİM</div>` : ''}
+      <img src="${p.img}">
+      <div class="card-body">
+        <div style="font-size:0.75rem; color:var(--accent); font-weight:bold; text-transform:uppercase; margin-bottom:5px;">${p.cat}</div>
+        <h3 style="margin:0 0 10px 0; font-size:1.1rem;">${p.name}</h3>
+        <div>
+          ${hasSale ? `<span class="old-price">$${p.oldPrice}</span>` : ''}
+          <span class="current-price">$${p.price}</span>
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:15px; font-size:0.9rem;">İncele</button>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function openPDPById(id) {
+  const p = products.find(x => x.id === id);
+  showPage('pdp');
+  const hasSale = p.oldPrice && p.oldPrice > p.price;
+  const discountPercent = hasSale ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+
+  document.getElementById("pdpContent").innerHTML = `
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:50px;">
+      <div style="position:relative;">
+        ${hasSale ? `<div class="sale-badge" style="font-size:1rem; padding:8px 15px;">%${discountPercent} İNDİRİM</div>` : ''}
+        <img src="${p.img}" style="width:100%; border-radius:30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+      </div>
+      <div>
+        <button class="btn btn-ghost" onclick="showPage('home')">← Geri Dön</button>
+        <div style="margin-top:20px; color:var(--accent); font-weight:bold;">${p.cat}</div>
+        <h1 style="font-size:3rem; margin:10px 0;">${p.name}</h1>
+        <div style="margin-bottom:20px;">
+          ${hasSale ? `<span style="font-size:1.5rem; text-decoration:line-through; color:#94a3b8; margin-right:15px;">$${p.oldPrice}</span>` : ''}
+          <span style="font-size:2.8rem; font-weight:800; color:var(--accent);">$${p.price}</span>
+        </div>
+        <button class="btn btn-success" style="width:100%; padding:18px; font-size:1.2rem;" onclick="addToCart(${p.id})">Sepete Ekle</button>
+        <table class="spec-table">${Object.entries(p.specs).map(([k,v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+      </div>
+    </div>
+  `;
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(pageId).classList.remove('hidden');
+  window.scrollTo(0, 0);
+  if(pageId === 'cartPage') renderCart();
+}
+
+function handleSearch() {
+  const q = document.getElementById("searchInput").value;
+  renderProducts(q);
+  showPage('home');
+}
+
+function updateSlider() {
+  const slider = document.getElementById("featuredSlider");
+  if (!slider || saleProducts.length === 0) return;
+  const p = saleProducts[currentSliderIdx];
+  const discountPercent = Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+
+  slider.innerHTML = `
+    <div style="display:flex; align-items:center; gap:40px; animation: fadeIn 0.5s;" onclick="openPDPById(${p.id})">
+      <div style="position:relative">
+         <div class="sale-badge" style="background:#22c55e">FIRSAT</div>
+         <img src="${p.img}" style="width:220px; height:220px; border-radius:20px; object-fit:cover;">
+      </div>
+      <div>
+        <span style="color:#ef4444; font-weight:bold; font-size:0.9rem;">GÜNÜN TEKNOLOJİ FIRSATI - %${discountPercent} İNDİRİM</span>
+        <h2 style="margin:5px 0 15px 0; font-size:2.2rem;">${p.name}</h2>
+        <div style="display:flex; align-items:center; gap:15px;">
+           <span style="text-decoration:line-through; color:#94a3b8; font-size:1.4rem;">$${p.oldPrice}</span>
+           <span style="font-size:2.5rem; font-weight:900; color:var(--accent);">$${p.price}</span>
+        </div>
+        <button class="btn btn-primary" style="margin-top:20px;">Hemen İncele</button>
+      </div>
+    </div>
+  `;
+  currentSliderIdx = (currentSliderIdx + 1) % saleProducts.length;
+}
+
+function toggleTheme() {
+  document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+}
+
+function addToCart(id) {
+  cart.push(products.find(x => x.id === id));
+  document.getElementById("cartCount").textContent = cart.length;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  alert("Ürün sepetinize eklendi!");
+}
+
+function renderCart() {
+  const container = document.getElementById("cartItems");
+  if(!cart.length) { container.innerHTML = "<h3 style='text-align:center; padding:50px;'>Sepetiniz şu an boş.</h3>"; return; }
+  let total = 0;
+  container.innerHTML = cart.map((item, i) => {
+    total += item.price;
+    return `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; border-bottom:1px solid var(--border); background:var(--card-bg); border-radius:12px; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <img src="${item.img}" style="width:60px; height:60px; border-radius:8px; object-fit:cover;">
+        <div>
+            <div style="font-weight:bold;">${item.name}</div>
+            <div style="color:var(--accent); font-weight:bold;">$${item.price}</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="color:#ef4444; border-color:#ef4444" onclick="removeFromCart(${i})">Sil</button>
+    </div>`;
+  }).join('');
+  document.getElementById("cartTotal").innerHTML = `
+    <div style="padding:20px; background:var(--secondary-bg); border-radius:15px;">
+        <h2 style="margin:0 0 15px 0;">Genel Toplam: $${total}</h2>
+        <button class="btn btn-primary" style="width:100%; padding:15px;">Alışverişi Tamamla</button>
+    </div>`;
+}
+
+function removeFromCart(i) {
+  cart.splice(i,1);
+  document.getElementById("cartCount").textContent = cart.length;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function resetToHome() { showPage('home'); }
+
+// Başlatma
+renderProducts();
+updateSlider();
+setInterval(updateSlider, 4000);
+document.getElementById("cartCount").textContent = cart.length;
+</script>
+</body>
+</html>
